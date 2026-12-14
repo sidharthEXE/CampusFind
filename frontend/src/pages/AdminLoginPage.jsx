@@ -93,7 +93,7 @@ export default function AdminLoginPage() {
                   id="admin-email"
                   type="email"
                   className="form-control"
-                  placeholder="admin@brainwareuniversity.ac.in"
+                  placeholder="Enter your mail ID"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
