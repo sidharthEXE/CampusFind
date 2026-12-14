@@ -697,6 +697,11 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  position: sticky;
+  top: 66px;
+  height: calc(100vh - 66px);
+  align-self: start;
+  overflow-y: auto;
 }
 
 .portal-sidebar.admin-sidebar {
@@ -988,6 +993,8 @@ textarea {
     grid-template-columns: 1fr;
   }
   .portal-sidebar {
+    position: static;
+    height: auto;
     border-right: none;
     border-bottom: 1px solid var(--border);
     flex-direction: row;

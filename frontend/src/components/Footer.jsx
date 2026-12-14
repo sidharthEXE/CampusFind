@@ -20,7 +20,7 @@ export default function Footer() {
               }}
             >
               <Compass size={18} color="#8CC2BC" />
-              Campus Lost &amp; Found
+              CampusFind — Campus Lost &amp; Found
             </div>
             <p style={{ fontSize: '0.88rem', color: '#94A8C0', lineHeight: 1.65 }}>
               University item recovery service for students and faculty. Report lost belongings,
@@ -69,7 +69,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>&copy; {new Date().getFullYear()} Brainware University — Campus Lost &amp; Found</span>
+          <span>&copy; {new Date().getFullYear()} CampusFind — Brainware University</span>
           <span>Student Services Portal</span>
         </div>
       </div>

@@ -22,3 +22,9 @@ All real item photographs below are stored locally in ackend/uploads/ and sourc
 | real-spiral-notebook.jpg | https://commons.wikimedia.org/wiki/File:Notebook_writing.jpg | Jairus Monilla | Public domain |
 | real-math-textbook.jpg | https://commons.wikimedia.org/wiki/File:The_Grand_Calculus.jpg | Maksimsokolov | CC0 |
 | real-power-bank.jpg | https://commons.wikimedia.org/wiki/File:Portable_power_bank.jpg | Santeri Viinamäki | CC BY-SA 4.0 |
+| `real-folding-umbrella.jpg` | User-provided project asset | Project Owner | Project use |
+| `real-hoodie.jpg` | User-provided project asset | Project Owner | Project use |
+| `real-samsung-smartphone.jpg` | User-provided project asset | Project Owner | Project use |
+| `real-red-water-bottle.jpg` | User-provided project asset | Project Owner | Project use |
+| `real-casio-analog-watch.jpg` | User-provided project asset | Project Owner | Project use |
+| `real-blue-geometry-box.jpg` | User-provided project asset | Project Owner | Project use |

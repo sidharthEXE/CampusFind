@@ -1,4 +1,4 @@
-# UniFind – Campus Lost and Found Management System
+# CampusFind – Campus Lost and Found Management System
 
 A full-stack web application built for **Brainware University** to help students and staff report lost belongings, post found items, search across verified campus locations, and complete administrator-verified ownership claims and handovers.
 
@@ -6,7 +6,7 @@ A full-stack web application built for **Brainware University** to help students
 
 ## Academic Project Information
 
-- **Project Name:** UniFind – Campus Lost and Found Management System
+- **Project Name:** CampusFind – Campus Lost and Found Management System
 - **Project Type:** Diploma Final Year Project
 - **Degree:** Diploma in Computer Science and Engineering
 - **Department:** Department of Computer Science and Engineering
@@ -65,7 +65,7 @@ More screenshots are available in [`working_screens/`](working_screens/).
 ## Project Folder Structure
 
 ```text
-UniFind/
+CampusFind/
 ├── backend/
 │   ├── config/          # MySQL connection pool (db.js)
 │   ├── controllers/     # Auth, Category, Item, Claim, Admin controllers
@@ -113,8 +113,8 @@ UniFind/
 
 ### 1. Clone & Install Dependencies
 ```powershell
-git clone <your-repository-url>
-cd UniFind-Campus-Lost-and-Found
+git clone https://github.com/sidharthEXE/CampusFind.git
+cd CampusFind
 npm --prefix backend install
 npm --prefix frontend install
 ```

@@ -1,18 +1,19 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Users,
-  AlertCircle,
-  PackageCheck,
+  Package,
   ClipboardList,
-  BarChart3,
+  Tag,
   Trash2,
   Eye,
   CheckCircle2,
   Search,
   LayoutGrid,
+  LogOut,
 } from 'lucide-react';
 import api, { getImageUrl } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { CAMPUS_LOCATION_GROUPS } from '../constants/locations';
 import { StatusBadge, TypeBadge } from '../components/StatusBadge';
@@ -26,13 +27,13 @@ export default function AdminDashboardPage() {
   const [categoryBreakdown, setCategoryBreakdown] = useState([]);
 
   const [users, setUsers] = useState([]);
-  const [lostItems, setLostItems] = useState([]);
-  const [foundItems, setFoundItems] = useState([]);
+  const [items, setItems] = useState([]);
   const [claims, setClaims] = useState([]);
   const [categories, setCategories] = useState([]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [claimStatusFilter, setClaimStatusFilter] = useState('');
+  const [itemTypeFilter, setItemTypeFilter] = useState('');
   const [itemCategoryFilter, setItemCategoryFilter] = useState('');
   const [itemLocationFilter, setItemLocationFilter] = useState('');
   const [itemStatusFilter, setItemStatusFilter] = useState('');
@@ -42,24 +43,27 @@ export default function AdminDashboardPage() {
   const [reviewRemarks, setReviewRemarks] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
+  const { logout } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
     try {
-      const itemFilterParams = {
-        limit: 50,
-        search: searchTerm || undefined,
-        category: itemCategoryFilter || undefined,
-        location: itemLocationFilter || undefined,
-        status: itemStatusFilter || undefined,
-      };
-      const [dashRes, catRes, usersRes, lostRes, foundRes, claimsRes] = await Promise.all([
+      const [dashRes, catRes, usersRes, itemsRes, claimsRes] = await Promise.all([
         api.get('/admin/dashboard'),
         api.get('/categories'),
         api.get('/admin/users', { params: { limit: 50, search: searchTerm || undefined } }),
-        api.get('/admin/items', { params: { ...itemFilterParams, type: 'lost' } }),
-        api.get('/admin/items', { params: { ...itemFilterParams, type: 'found' } }),
+        api.get('/admin/items', {
+          params: {
+            limit: 50,
+            search: searchTerm || undefined,
+            type: itemTypeFilter || undefined,
+            category: itemCategoryFilter || undefined,
+            location: itemLocationFilter || undefined,
+            status: itemStatusFilter || undefined,
+          },
+        }),
         api.get('/admin/claims', {
           params: {
             limit: 50,
@@ -72,19 +76,32 @@ export default function AdminDashboardPage() {
       setCategoryBreakdown(dashRes.data.data.category_breakdown || []);
       setCategories(catRes.data.data.categories || []);
       setUsers(usersRes.data.data.users || []);
-      setLostItems(lostRes.data.data.items || []);
-      setFoundItems(foundRes.data.data.items || []);
+      setItems(itemsRes.data.data.items || []);
       setClaims(claimsRes.data.data.claims || []);
     } catch (err) {
       showToast(err.response?.data?.message || 'Unable to load admin data.', 'error');
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, claimStatusFilter, itemCategoryFilter, itemLocationFilter, itemStatusFilter, showToast]);
+  }, [
+    searchTerm,
+    claimStatusFilter,
+    itemTypeFilter,
+    itemCategoryFilter,
+    itemLocationFilter,
+    itemStatusFilter,
+    showToast,
+  ]);
 
   useEffect(() => {
     fetchDashboard();
   }, [fetchDashboard]);
+
+  const handleLogout = () => {
+    logout();
+    showToast('Signed out.');
+    navigate('/admin/login');
+  };
 
   const handleDeleteUser = async (userId) => {
     if (!window.confirm('Delete this user and their listings/claims?')) return;
@@ -157,24 +174,18 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const recoveryRate =
-    stats && stats.total_found_items > 0
-      ? Math.round((stats.returned_items / stats.total_found_items) * 100)
-      : 0;
-
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutGrid },
-    { id: 'claims', label: `Claims (${claims.length})`, icon: ClipboardList },
-    { id: 'lost', label: `Lost Items (${lostItems.length})`, icon: AlertCircle },
-    { id: 'found', label: `Found Items (${foundItems.length})`, icon: PackageCheck },
-    { id: 'users', label: `Users (${users.length})`, icon: Users },
-    { id: 'reports', label: 'Reports', icon: BarChart3 },
+    { id: 'items', label: 'Manage Items', icon: Package },
+    { id: 'claims', label: 'Manage Claims', icon: ClipboardList },
+    { id: 'users', label: 'Manage Users', icon: Users },
+    { id: 'categories', label: 'Categories', icon: Tag },
   ];
 
   return (
     <div className="portal-shell">
       <aside className="portal-sidebar admin-sidebar" aria-label="Admin navigation">
-        <div className="sidebar-heading">Admin Portal</div>
+        <div className="sidebar-heading">Admin Panel</div>
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -189,6 +200,16 @@ export default function AdminDashboardPage() {
             </button>
           );
         })}
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="sidebar-link"
+          style={{ marginTop: 'auto' }}
+        >
+          <LogOut size={16} />
+          <span>Logout</span>
+        </button>
       </aside>
 
       <div className="portal-main">
@@ -208,28 +229,30 @@ export default function AdminDashboardPage() {
               }}
             >
               <div>
-                <h1 style={{ fontSize: '1.65rem', marginBottom: '0.2rem' }}>
-                  Campus administration
+                <h1 style={{ fontSize: '1.55rem', marginBottom: '0.2rem' }}>
+                  CampusFind Administration
                 </h1>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                  Review ownership claims, manage item listings, and verify handovers.
+                  Manage campus item reports, ownership claims, and user accounts.
                 </p>
               </div>
-              <div style={{ position: 'relative', minWidth: 250 }}>
-                <Search
-                  size={15}
-                  color="var(--text-muted)"
-                  style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}
-                />
-                <input
-                  type="text"
-                  className="form-control"
-                  style={{ paddingLeft: '2.1rem' }}
-                  placeholder="Filter users, items, or claims..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
+              {activeTab !== 'categories' && (
+                <div style={{ position: 'relative', minWidth: 240 }}>
+                  <Search
+                    size={15}
+                    color="var(--text-muted)"
+                    style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}
+                  />
+                  <input
+                    type="text"
+                    className="form-control"
+                    style={{ paddingLeft: '2.1rem' }}
+                    placeholder="Search items, claims, or users..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Overview Tab */}
@@ -241,12 +264,16 @@ export default function AdminDashboardPage() {
                     <div className="metric-tile-value">{stats.total_users}</div>
                   </div>
                   <div className="metric-tile">
-                    <div className="metric-tile-label">Lost items</div>
-                    <div className="metric-tile-value">{stats.total_lost_items}</div>
+                    <div className="metric-tile-label">Lost / Found items</div>
+                    <div className="metric-tile-value">
+                      {stats.total_lost_items} / {stats.total_found_items}
+                    </div>
                   </div>
                   <div className="metric-tile">
-                    <div className="metric-tile-label">Found items</div>
-                    <div className="metric-tile-value">{stats.total_found_items}</div>
+                    <div className="metric-tile-label">Returned items</div>
+                    <div className="metric-tile-value" style={{ color: 'var(--accent)' }}>
+                      {stats.returned_items}
+                    </div>
                   </div>
                   <div className="metric-tile">
                     <div className="metric-tile-label">Total claims</div>
@@ -259,10 +286,8 @@ export default function AdminDashboardPage() {
                     </div>
                   </div>
                   <div className="metric-tile">
-                    <div className="metric-tile-label">Returned items</div>
-                    <div className="metric-tile-value" style={{ color: 'var(--success-text)' }}>
-                      {stats.returned_items}
-                    </div>
+                    <div className="metric-tile-label">Completed handovers</div>
+                    <div className="metric-tile-value">{stats.completed_handovers}</div>
                   </div>
                 </div>
 
@@ -282,11 +307,36 @@ export default function AdminDashboardPage() {
               </>
             )}
 
-            {/* Claims Tab */}
+            {/* Manage Items Tab */}
+            {activeTab === 'items' && (
+              <AdminItemsTable
+                items={items}
+                categories={categories}
+                typeFilter={itemTypeFilter}
+                categoryFilter={itemCategoryFilter}
+                locationFilter={itemLocationFilter}
+                statusFilter={itemStatusFilter}
+                onTypeChange={setItemTypeFilter}
+                onCategoryChange={setItemCategoryFilter}
+                onLocationChange={setItemLocationFilter}
+                onStatusFilterChange={setItemStatusFilter}
+                onResetFilters={() => {
+                  setItemTypeFilter('');
+                  setItemCategoryFilter('');
+                  setItemLocationFilter('');
+                  setItemStatusFilter('');
+                  setSearchTerm('');
+                }}
+                onStatusChange={handleItemStatusChange}
+                onDelete={handleDeleteItem}
+              />
+            )}
+
+            {/* Manage Claims Tab */}
             {activeTab === 'claims' && (
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-                  <h2 style={{ fontSize: '1.2rem' }}>Claim requests</h2>
+                  <h2 style={{ fontSize: '1.2rem' }}>Manage Claims ({claims.length})</h2>
                   <select
                     className="form-control"
                     style={{ width: 190 }}
@@ -309,33 +359,10 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            {/* Lost / Found Items Tab */}
-            {(activeTab === 'lost' || activeTab === 'found') && (
-              <AdminItemsTable
-                title={activeTab === 'lost' ? 'Lost item listings' : 'Found item listings'}
-                items={activeTab === 'lost' ? lostItems : foundItems}
-                categories={categories}
-                categoryFilter={itemCategoryFilter}
-                locationFilter={itemLocationFilter}
-                statusFilter={itemStatusFilter}
-                onCategoryChange={setItemCategoryFilter}
-                onLocationChange={setItemLocationFilter}
-                onStatusFilterChange={setItemStatusFilter}
-                onResetFilters={() => {
-                  setItemCategoryFilter('');
-                  setItemLocationFilter('');
-                  setItemStatusFilter('');
-                  setSearchTerm('');
-                }}
-                onStatusChange={handleItemStatusChange}
-                onDelete={handleDeleteItem}
-              />
-            )}
-
-            {/* Users Tab */}
+            {/* Manage Users Tab */}
             {activeTab === 'users' && (
               <div>
-                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Registered users</h2>
+                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Manage Users ({users.length})</h2>
                 {users.length === 0 ? (
                   <EmptyState title="No users found" />
                 ) : (
@@ -388,65 +415,33 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            {/* Reports Tab */}
-            {activeTab === 'reports' && stats && (
-              <div className="grid grid-2" style={{ gap: '1.5rem' }}>
-                <div className="card">
-                  <div className="card-body">
-                    <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Recovery summary</h2>
-                    <div style={{ display: 'grid', gap: '0.7rem', fontSize: '0.9rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border)' }}>
-                        <span>Open listings</span>
-                        <strong>{stats.open_items}</strong>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border)' }}>
-                        <span>Claimed (awaiting handover)</span>
-                        <strong>{stats.claimed_items}</strong>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border)' }}>
-                        <span>Returned items</span>
-                        <strong>{stats.returned_items}</strong>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border)' }}>
-                        <span>Approved / Rejected claims</span>
-                        <strong>
-                          {stats.approved_claims} / {stats.rejected_claims}
-                        </strong>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Found item return rate</span>
-                        <strong style={{ color: 'var(--accent)' }}>{recoveryRate}%</strong>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="card">
-                  <div className="card-body">
-                    <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Items by category</h2>
-                    <div className="table-wrapper">
-                      <table className="data-table">
-                        <thead>
-                          <tr>
-                            <th>Category</th>
-                            <th>Total</th>
-                            <th>Lost</th>
-                            <th>Found</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {categoryBreakdown.map((row) => (
-                            <tr key={row.category_name}>
-                              <td style={{ fontWeight: 500 }}>{row.category_name}</td>
-                              <td>{row.item_count}</td>
-                              <td>{row.lost_count}</td>
-                              <td>{row.found_count}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
+            {/* Categories Tab */}
+            {activeTab === 'categories' && (
+              <div>
+                <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>
+                  Item Categories ({categoryBreakdown.length})
+                </h2>
+                <div className="table-wrapper">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Category Name</th>
+                        <th>Total Items</th>
+                        <th>Lost</th>
+                        <th>Found</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {categoryBreakdown.map((row) => (
+                        <tr key={row.category_name}>
+                          <td style={{ fontWeight: 500 }}>{row.category_name}</td>
+                          <td>{row.item_count}</td>
+                          <td>{row.lost_count}</td>
+                          <td>{row.found_count}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
@@ -624,12 +619,13 @@ function ClaimsTable({ claims, onReview }) {
 }
 
 function AdminItemsTable({
-  title,
   items,
   categories,
+  typeFilter,
   categoryFilter,
   locationFilter,
   statusFilter,
+  onTypeChange,
   onCategoryChange,
   onLocationChange,
   onStatusFilterChange,
@@ -651,11 +647,23 @@ function AdminItemsTable({
           marginBottom: '1rem',
         }}
       >
-        <h2 style={{ fontSize: '1.2rem' }}>{title}</h2>
+        <h2 style={{ fontSize: '1.2rem' }}>Manage Items ({items.length})</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
           <select
             className="form-control"
-            style={{ width: 170, padding: '0.42rem 0.65rem', fontSize: '0.85rem' }}
+            style={{ width: 120, padding: '0.42rem 0.6rem', fontSize: '0.85rem' }}
+            value={typeFilter}
+            onChange={(e) => onTypeChange(e.target.value)}
+            aria-label="Filter by type"
+          >
+            <option value="">All types</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+          </select>
+
+          <select
+            className="form-control"
+            style={{ width: 165, padding: '0.42rem 0.6rem', fontSize: '0.85rem' }}
             value={categoryFilter}
             onChange={(e) => onCategoryChange(e.target.value)}
             aria-label="Filter by category"
@@ -670,7 +678,7 @@ function AdminItemsTable({
 
           <select
             className="form-control"
-            style={{ width: 195, padding: '0.42rem 0.65rem', fontSize: '0.85rem' }}
+            style={{ width: 185, padding: '0.42rem 0.6rem', fontSize: '0.85rem' }}
             value={locationFilter}
             onChange={(e) => onLocationChange(e.target.value)}
             aria-label="Filter by location"
@@ -689,7 +697,7 @@ function AdminItemsTable({
 
           <select
             className="form-control"
-            style={{ width: 135, padding: '0.42rem 0.65rem', fontSize: '0.85rem' }}
+            style={{ width: 130, padding: '0.42rem 0.6rem', fontSize: '0.85rem' }}
             value={statusFilter}
             onChange={(e) => onStatusFilterChange(e.target.value)}
             aria-label="Filter by status"
@@ -701,7 +709,7 @@ function AdminItemsTable({
             <option value="closed">Closed</option>
           </select>
 
-          {(categoryFilter || locationFilter || statusFilter) && (
+          {(typeFilter || categoryFilter || locationFilter || statusFilter) && (
             <button type="button" className="btn btn-outline btn-sm" onClick={onResetFilters}>
               Clear
             </button>

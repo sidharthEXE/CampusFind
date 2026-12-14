@@ -57,7 +57,7 @@ export default function App() {
               <Route
                 path="/dashboard"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute studentOnly>
                     <StudentDashboardPage />
                   </ProtectedRoute>
                 }
@@ -65,7 +65,7 @@ export default function App() {
               <Route
                 path="/my-claims"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute studentOnly>
                     <MyClaimsPage />
                   </ProtectedRoute>
                 }

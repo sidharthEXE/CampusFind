@@ -1,6 +1,6 @@
 # Database Documentation — `campus_lost_found`
 
-This directory contains the MySQL 8 schema and demonstration seed data for **UniFind – Campus Lost and Found Management System**.
+This directory contains the MySQL 8 schema and demonstration seed data for **CampusFind – Campus Lost and Found Management System**.
 
 ## Files
 
