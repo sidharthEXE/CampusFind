@@ -1,0 +1,13 @@
+{
+  "name": "campus-lost-found",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Campus Lost-and-Found Portal (React + Express + MySQL)",
+  "scripts": {
+    "dev": "node -e \"const { spawn } = require('child_process'); const opts = { stdio: 'inherit', shell: true }; const b = spawn('npm run dev', { ...opts, cwd: 'backend' }); const f = spawn('npm run dev', { ...opts, cwd: 'frontend' }); const stop = () => { b.kill(); f.kill(); process.exit(); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test"
+  }
+}

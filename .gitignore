@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+backend/.env
+frontend/.env
+*.env.local
+!.env.example
+!backend/.env.example
+
+# Build outputs
+frontend/dist/
+frontend/build/
+
+# Local database backups & raw MySQL data files
+backups/
+*.sql.bak
+*.dump
+*.bak
+*.ibd
+*.frm
+
+# User-uploaded item images (keep .gitkeep and seeded sample photos)
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/real-*
+
+# Logs, temporary, OS, and IDE files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
